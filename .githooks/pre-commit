@@ -1,4 +1,0 @@
-#!/bin/sh
-# Re-synthesize GitHub Actions workflows from cdkactions and stage changes.
-node --import tsx .cdkactions.ts
-git add .github/workflows/cdkactions_*.yaml
