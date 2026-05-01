@@ -1,0 +1,15 @@
+{
+  "name": "ssm-tunnel-rs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "synth": "npx tsx .cdkactions.ts"
+  },
+  "devDependencies": {
+    "@factbird/cdkactions": "^2.1.2",
+    "constructs": "^10.6.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
+}
