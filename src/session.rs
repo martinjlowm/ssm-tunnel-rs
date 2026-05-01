@@ -34,9 +34,7 @@ impl<T: WebSocketTransport> Session<T> {
         });
         let payload = serde_json::to_string(&open_data).unwrap();
         debug!("sending session token ({} bytes)", payload.len());
-        transport
-            .send(WsFrame::Text(payload))
-            .await?;
+        transport.send(WsFrame::Text(payload)).await?;
 
         // Run the three-way handshake.
         let mut handshake = Handshake::new();
@@ -44,14 +42,17 @@ impl<T: WebSocketTransport> Session<T> {
         let mut next_outbound_seq: i64 = 0;
 
         while handshake.state() != HandshakeState::Done {
-            debug!("handshake state: {:?}, waiting for frame...", handshake.state());
-            let frame = transport
-                .receive()
-                .await?
-                .ok_or_else(|| {
-                    warn!("connection closed during handshake (state={:?})", handshake.state());
-                    SsmTunnelError::ConnectionClosed
-                })?;
+            debug!(
+                "handshake state: {:?}, waiting for frame...",
+                handshake.state()
+            );
+            let frame = transport.receive().await?.ok_or_else(|| {
+                warn!(
+                    "connection closed during handshake (state={:?})",
+                    handshake.state()
+                );
+                SsmTunnelError::ConnectionClosed
+            })?;
 
             let data = match frame {
                 WsFrame::Binary(d) => {
@@ -79,7 +80,10 @@ impl<T: WebSocketTransport> Session<T> {
 
             debug!(
                 "decoded message: type={:?}, payload_type={:?}, seq={}, payload_len={}",
-                msg.message_type, msg.payload_type, msg.sequence_number, msg.payload.len()
+                msg.message_type,
+                msg.payload_type,
+                msg.sequence_number,
+                msg.payload.len()
             );
 
             // Skip Acknowledge messages during handshake — the agent ACKs our
@@ -215,16 +219,16 @@ impl<T: WebSocketTransport> Session<T> {
         }
     }
 
-    async fn handle_incoming(
-        &mut self,
-        data: &[u8],
-        app_tx: &mpsc::Sender<Vec<u8>>,
-    ) -> Result<()> {
+    async fn handle_incoming(&mut self, data: &[u8], app_tx: &mpsc::Sender<Vec<u8>>) -> Result<()> {
         let msg = AgentMessage::decode(data)?;
 
         debug!(
             "handle_incoming: type={:?}, payload_type={:?}, seq={}, flags={:#x}, payload_len={}",
-            msg.message_type, msg.payload_type, msg.sequence_number, msg.flags, msg.payload.len()
+            msg.message_type,
+            msg.payload_type,
+            msg.sequence_number,
+            msg.flags,
+            msg.payload.len()
         );
 
         match msg.message_type {

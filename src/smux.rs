@@ -111,6 +111,12 @@ pub struct SmuxCodec {
     buf: BytesMut,
 }
 
+impl Default for SmuxCodec {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SmuxCodec {
     pub fn new() -> Self {
         Self {
@@ -137,7 +143,8 @@ impl SmuxCodec {
 
             let cmd_byte = self.buf[1];
             let length = u16::from_le_bytes([self.buf[2], self.buf[3]]) as usize;
-            let stream_id = u32::from_le_bytes([self.buf[4], self.buf[5], self.buf[6], self.buf[7]]);
+            let stream_id =
+                u32::from_le_bytes([self.buf[4], self.buf[5], self.buf[6], self.buf[7]]);
 
             if self.buf.len() < HEADER_SIZE + length {
                 break; // Need more data.

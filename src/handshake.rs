@@ -163,9 +163,9 @@ impl Handshake {
                 "handshake already complete".into(),
             )),
 
-            HandshakeState::Failed => Err(SsmTunnelError::Handshake(
-                "handshake already failed".into(),
-            )),
+            HandshakeState::Failed => {
+                Err(SsmTunnelError::Handshake("handshake already failed".into()))
+            }
         }
     }
 }

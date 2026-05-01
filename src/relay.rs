@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::{mpsc, Mutex};
 use tracing::{debug, info, warn};
 
 use crate::error::{Result, SsmTunnelError};
@@ -56,10 +56,7 @@ impl PortForwarder {
             "portNumber".to_string(),
             vec![config.remote_port.to_string()],
         );
-        parameters.insert(
-            "localPortNumber".to_string(),
-            vec![local_port.to_string()],
-        );
+        parameters.insert("localPortNumber".to_string(), vec![local_port.to_string()]);
 
         let input = StartSessionInput {
             target: config.target_instance_id,
@@ -145,7 +142,9 @@ async fn relay_loop<T: WebSocketTransport + 'static>(
             for frame in frames {
                 debug!(
                     "SSM→TCP: smux {:?} stream={} data_len={}",
-                    frame.cmd, frame.stream_id, frame.data.len()
+                    frame.cmd,
+                    frame.stream_id,
+                    frame.data.len()
                 );
                 match frame.cmd {
                     crate::smux::Cmd::Psh => {
@@ -270,7 +269,7 @@ mod tests {
     use super::*;
     use crate::codec::{AgentMessage, MessageType, PayloadType};
     use crate::handshake::{HandshakeComplete, HandshakeRequest, RequestedAction};
-    use crate::transport::mock::{MockWebSocketTransport, mock_transport_pair};
+    use crate::transport::mock::{mock_transport_pair, MockWebSocketTransport};
     use crate::transport::WsFrame;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpStream;
@@ -371,8 +370,7 @@ mod tests {
                             }
                             Cmd::Psh => {
                                 // Echo PSH data back.
-                                let psh_reply =
-                                    Frame::psh(smux_frame.stream_id, smux_frame.data);
+                                let psh_reply = Frame::psh(smux_frame.stream_id, smux_frame.data);
                                 let reply = AgentMessage::new(
                                     MessageType::OutputStreamData,
                                     PayloadType::Output,
@@ -380,7 +378,10 @@ mod tests {
                                     psh_reply.encode(),
                                 );
                                 seq += 1;
-                                if transport.send(WsFrame::Binary(reply.encode())).await.is_err()
+                                if transport
+                                    .send(WsFrame::Binary(reply.encode()))
+                                    .await
+                                    .is_err()
                                 {
                                     return;
                                 }

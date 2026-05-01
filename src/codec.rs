@@ -59,7 +59,7 @@ impl MessageType {
     fn from_bytes(buf: &[u8; 32]) -> Result<Self> {
         let s = std::str::from_utf8(buf)
             .map_err(|e| SsmTunnelError::Codec(format!("invalid message type UTF-8: {e}")))?
-            .trim_end_matches(|c: char| c == '\0' || c == ' ');
+            .trim_end_matches(['\0', ' ']);
         match s {
             "input_stream_data" => Ok(Self::InputStreamData),
             "output_stream_data" => Ok(Self::OutputStreamData),
